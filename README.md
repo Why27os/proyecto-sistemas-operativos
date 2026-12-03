@@ -1,50 +1,191 @@
 
-# Monitor de recursos del sistema
+# Proyecto de Sistemas Operativos
 
-## Descripción
-Este proyecto consiste en un monitor de recursos desarrollado en Bash para Ubuntu mediante WSL.
+## Descripción general
 
-Su función es supervisar el uso de CPU, memoria RAM y espacio en disco, generando alertas cuando se superan los límites establecidos.
+Este proyecto consiste en la configuración y administración de un entorno Linux utilizando Ubuntu mediante WSL. Se implementó un servidor web Apache con dos sitios independientes, una base de datos MariaDB, un sistema de respaldos automáticos y un monitor de recursos desarrollado en Bash.
 
-## Requisitos
-- Ubuntu mediante WSL.
-- Bash.
-- sysstat (mpstat).
-- bc.
-- cron.
+El objetivo es aplicar conocimientos de administración de sistemas operativos, servicios, automatización y monitoreo.
 
-## Archivos del proyecto
-- monitor_recursos.sh: script principal del monitor.
-- monitor.log: archivo donde se guardan los registros.
-- README.md: documentación del proyecto.
+## 1. Arquitectura del sistema
 
-## Límites establecidos
-- CPU: 80%.
-- RAM: 80%.
-- Disco: 90%.
+El proyecto utiliza los siguientes componentes:
 
-## Información registrada
-El monitor registra:
-- Fecha y hora.
-- Porcentaje de CPU.
-- Porcentaje de RAM.
-- Porcentaje de disco.
-- Procesos principales y sus PID.
-- Alertas cuando se superan los límites.
+- Sistema operativo: Ubuntu 26.04.1 LTS mediante WSL2.
+- Servidor web: Apache 2.4.66.
+- Base de datos: MariaDB 11.8.6.
+- Lenguaje de scripts: Bash.
+- Automatización: Cron.
+- Sistema anfitrión: Windows.
 
-## Ejecución manual
+La arquitectura permite ejecutar servicios Linux desde Windows y acceder a los sitios web mediante dominios locales.
 
-```bash
-./monitor_recursos.sh
-```
+## 2. Configuración del servidor web
 
-## Ejecución automática
+Se instaló y configuró Apache para alojar dos sitios web independientes.
 
-El monitor utiliza cron para ejecutarse cada minuto.
+Los sitios utilizan el puerto 80 y cuentan con sus propios archivos HTML y CSS.
+
+Directorios utilizados:
+
+- `/var/www/empresa.local/`
+- `/var/www/curso.local/`
+
+Para comprobar el funcionamiento del servidor se utilizó:
 
 ```bash
-* * * * * /home/romero/monitor_recursos/monitor_recursos.sh
+sudo service apache2 status
 ```
 
-## Autor
-Proyecto universitario de Sistemas Operativos.
+También se verificó la configuración con:
+
+```bash
+sudo apache2ctl -S
+```
+
+## 3. Configuración de dominios
+
+Se configuraron dos dominios locales:
+
+- empresa.local
+- curso.local
+
+Cada dominio utiliza un archivo Virtual Host independiente:
+
+- `/etc/apache2/sites-available/empresa.local.conf`
+- `/etc/apache2/sites-available/curso.local.conf`
+
+Se configuró el archivo hosts de Windows para relacionar ambos dominios con la dirección IP de Ubuntu.
+
+Los dominios permiten acceder a cada sitio desde el navegador sin utilizar directamente la dirección IP.
+
+## 4. Instalación de base de datos
+
+Se instaló MariaDB para administrar la información del proyecto.
+
+Se creó la base de datos:
+
+`proyecto_sistemas_operativos`
+
+Se desarrollaron tres tablas:
+
+- servidores
+- servicios
+- registros
+
+Las tablas utilizan claves primarias y relaciones mediante claves foráneas.
+
+Se insertaron datos de prueba para comprobar su funcionamiento.
+
+También se realizó una exportación de la base de datos en:
+
+`database/proyecto_sistemas_operativos.sql`
+
+## 5. Scripts Bash desarrollados
+
+Se desarrollaron dos scripts principales.
+
+### Script de respaldos
+
+Archivo: `scripts/backup_db.sh`
+
+Este script permite:
+
+- Crear la carpeta de respaldos si no existe.
+- Exportar la base de datos MariaDB.
+- Comprimir el respaldo utilizando gzip.
+- Generar archivos con fecha y hora.
+- Registrar el resultado de cada ejecución en un archivo de log.
+
+### Monitor de recursos
+
+Archivo: `monitor_recursos.sh`
+
+Este script supervisa los siguientes recursos:
+
+- CPU: límite del 80%.
+- Memoria RAM: límite del 80%.
+- Disco: límite del 90%.
+
+Cuando se superan los límites, registra alertas con fecha y hora. También identifica los procesos de mayor consumo de CPU y RAM mediante sus PID.
+
+En las alertas de disco registra información del punto de montaje y procesos principales como apoyo para investigar el consumo.
+
+## 6. Automatización con cron
+
+Se utilizó Cron para ejecutar automáticamente los scripts.
+
+### Respaldo automático
+
+El respaldo de la base de datos está programado diariamente a las 2:00 a. m.
+
+```bash
+0 2 * * * /home/warner/proyecto-sistemas-operativos/scripts/backup_db.sh >> /home/warner/proyecto-sistemas-operativos/backups/cron.log 2>&1
+```
+
+### Monitor automático
+
+El monitor de recursos está programado para ejecutarse cada minuto.
+
+```bash
+* * * * * /home/warner/proyecto-sistemas-operativos/monitor_recursos.sh
+```
+
+Para consultar las tareas programadas se utiliza:
+
+```bash
+crontab -l
+sudo crontab -l
+```
+
+## 7. Sistema de monitoreo
+
+El monitor permite supervisar el uso de CPU, memoria RAM y disco.
+
+Se utilizan herramientas de Linux como:
+
+- `mpstat`: consulta el uso del procesador.
+- `free`: consulta el uso de memoria.
+- `df`: consulta el espacio utilizado en disco.
+- `ps`: identifica los procesos activos.
+
+Las alertas se almacenan en:
+
+`/home/warner/monitor_recursos/monitor.log`
+
+## 8. Logs generados
+
+El proyecto utiliza archivos de registro para conservar información sobre la ejecución de los scripts.
+
+Los principales archivos son:
+
+- `backups/backup.log`: registra los resultados de los respaldos.
+- `backups/cron.log`: registra la salida de las ejecuciones automáticas del respaldo.
+- `/home/warner/monitor_recursos/monitor.log`: registra la actividad y las alertas del monitor.
+
+Estos registros permiten comprobar el funcionamiento de los procesos automatizados.
+
+## 9. Evidencias (capturas)
+
+En esta sección se agregarán capturas de pantalla que demuestren:
+
+- Instalación y funcionamiento de Ubuntu.
+- Estado del servidor Apache.
+- Configuración de los Virtual Hosts.
+- Funcionamiento de empresa.local y curso.local.
+- Base de datos y sus tres tablas.
+- Ejecución del script de respaldos.
+- Archivos de respaldo generados.
+- Programación de tareas mediante Cron.
+- Ejecución del monitor de recursos.
+- Registros y alertas generadas.
+
+Las evidencias se almacenarán en la carpeta `evidencias/`.
+
+## 10. Conclusiones
+
+El desarrollo de este proyecto permitió aplicar conocimientos relacionados con la administración de sistemas operativos Linux, configuración de servidores web, gestión de bases de datos y automatización de tareas.
+
+También permitió comprender la importancia de realizar respaldos periódicos, supervisar los recursos del sistema y mantener registros que faciliten la identificación de posibles problemas.
+
+Finalmente, el trabajo colaborativo mediante GitHub permitió compartir archivos y mantener un historial de los cambios realizados por los integrantes del equipo.
