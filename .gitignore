@@ -1,0 +1,4 @@
+
+# Archivos de respaldos y registros
+/backups/*.sql.gz
+/backups/*.log
