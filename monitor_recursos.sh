@@ -57,7 +57,11 @@ echo "[$fecha] Uso de disco: ${DISCO}%" >> "$LOG"
 if (( DISCO > DISCO_LIMITE )); then
     echo "[$fecha] ALERTA: Disco supera el limite de ${DISCO_LIMITE}%" >> "$LOG"
     echo "[$fecha] Punto de montaje: /" >> "$LOG"
-    echo "[$fecha] Procesos principales para investigar:" >> "$LOG"
+    echo "[$fecha] Directorios que mas espacio ocupan:" >> "$LOG"
+
+    du -xhd1 / 2>/dev/null | sort -hr | head -n 6 >> "$LOG"
+
+    echo "[$fecha] Procesos activos para diagnostico:" >> "$LOG"
     ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6 >> "$LOG"
 fi
 # ==========================================
