@@ -109,7 +109,7 @@ Este script supervisa los siguientes recursos:
 
 Cuando se superan los límites, registra alertas con fecha y hora. También identifica los procesos de mayor consumo de CPU y RAM mediante sus PID.
 
-En las alertas de disco registra información del punto de montaje y procesos principales como apoyo para investigar el consumo.
+En las alertas de disco identifica los directorios que más espacio ocupan y muestra procesos activos como información adicional para el diagnóstico.
 
 ## 6. Automatización con cron
 
@@ -167,7 +167,7 @@ Estos registros permiten comprobar el funcionamiento de los procesos automatizad
 
 ## 9. Evidencias (capturas)
 
-En esta sección se agregarán capturas de pantalla que demuestren:
+Las siguientes capturas de pantalla demuestran:
 
 - Instalación y funcionamiento de Ubuntu.
 - Estado del servidor Apache.
@@ -189,3 +189,17 @@ El desarrollo de este proyecto permitió aplicar conocimientos relacionados con 
 También permitió comprender la importancia de realizar respaldos periódicos, supervisar los recursos del sistema y mantener registros que faciliten la identificación de posibles problemas.
 
 Finalmente, el trabajo colaborativo mediante GitHub permitió compartir archivos y mantener un historial de los cambios realizados por los integrantes del equipo.
+
+## Documentación técnica
+
+Para consultar los detalles de instalación, configuración y funcionamiento de cada componente, se incluyen los siguientes documentos:
+
+1. [Configuración de Apache y Virtual Hosts](docs/apache.md)
+2. [Instalación y configuración de MariaDB](docs/base_datos.md)
+3. [Scripts Bash de respaldo y monitoreo](docs/scripts_bash.md)
+4. [Automatización de tareas con cron](docs/automatizacion_cron.md)
+5. [Sistema de monitoreo de recursos](docs/monitoreo.md)
+6. [Logs y registros generados](docs/logs.md)
+7. [Documentación de evidencias](docs/evidencias.md)
+
+Las capturas de pantalla se encuentran en la carpeta [evidencias](evidencias/).
